@@ -1,0 +1,17 @@
+[server]
+maxUploadSize = 8
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#2563EB"
+backgroundColor = "#E0F2FE"
+secondaryBackgroundColor = "#F8FAFC"
+textColor = "#172554"
+
+[theme.sidebar]
+backgroundColor = "#EFF6FF"
+textColor = "#172554"
+
