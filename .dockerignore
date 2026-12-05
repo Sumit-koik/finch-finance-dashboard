@@ -1,0 +1,10 @@
+venv/
+.venv/
+__pycache__/
+.git/
+.env
+.env.*
+.streamlit/secrets.toml
+*.pyc
+*.zip
+Finch-Deploy/
