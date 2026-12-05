@@ -389,21 +389,24 @@ elif page == "Advisor":
         question = st.text_area(
             "Question", "Where can I reduce spending to save more?", max_chars=1000
         )
-        enabled = bool(os.getenv("OPENAI_API_KEY"))
+        enabled = bool(os.getenv("GEMINI_API_KEY"))
         external = st.checkbox(
-            "Generate an AI answer with OpenAI", disabled=not enabled,
-            help="Sends your question, category totals and selected references to OpenAI."
+            "Generate an AI answer with Gemini",
+            disabled=not enabled,
+            help="Sends your question, category totals and selected references to Google Gemini."
         )
+
         if not enabled:
-            st.caption("Local guidance is available. Enable the OpenAI key in Cell 4 for AI-generated advice.")
+            st.caption("Local guidance is available. Configure the Gemini API key for AI-generated advice.")
+
         if st.form_submit_button("Generate guidance"):
-            model = os.getenv("OPENAI_MODEL", "gpt-4o-mini") if external else None
+            model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite") if external else None
             try:
                 answer, notes, references = cf.advice(snapshot, budget, philosophy, question, state.sources, model)
             except Exception:
                 if model is None:
                     raise
-                st.warning("OpenAI could not generate a response. Showing local guidance.")
+                st.warning("Gemini could not generate a response. Showing local guidance.")
                 answer, notes, references = cf.advice(snapshot, budget, philosophy, question, state.sources)
             state.latest_guidance = (snapshot, budget, tuple(notes), answer)
             st.subheader("Ledger insights")

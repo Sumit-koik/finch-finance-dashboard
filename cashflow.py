@@ -148,7 +148,7 @@ def advice(snapshot, budget, philosophy, question, sources, model=None, api_key=
               for category, value in snapshot["categories"].items()]
     _, notes, matches = f.advice(totals, budget, philosophy, question, sources)
     notes.append(insights(snapshot)[0])
-    key = api_key or os.getenv("OPENAI_API_KEY")
+    key = api_key or os.getenv("GEMINI_API_KEY")
     if not model or not key:
         return None, notes, matches
 
@@ -170,21 +170,29 @@ def advice(snapshot, budget, philosophy, question, sources, model=None, api_key=
         "reference_excerpts": matches,
     }
     try:
-        response = requests.post(
-            "https://api.openai.com/v1/chat/completions",
-            headers={"Authorization": f"Bearer {key}"},
-            json={"model": model, "messages": [
-                {"role": "system", "content": instructions},
-                {"role": "user", "content": json.dumps(context, ensure_ascii=False)},
-            ], "max_completion_tokens": 600},
-            timeout=(5, 20),
-            allow_redirects=False,
+        from google import genai
+        from google.genai import types
+
+        client = genai.Client(api_key=key)
+
+        response = client.models.generate_content(
+            model=model,
+            contents=json.dumps(context, ensure_ascii=False),
+            config=types.GenerateContentConfig(
+                system_instruction=instructions,
+                max_output_tokens=1024
+            )
         )
-        if response.status_code != 200:
-            raise ValueError("OpenAI returned an error")
-        result = response.json()["choices"][0]["message"]["content"]
+
+        result = response.text
+
         if not isinstance(result, str) or not result.strip():
-            raise ValueError("OpenAI returned no guidance")
+            raise ValueError("Gemini returned no guidance")
+
         return result, notes, matches
-    except (requests.RequestException, KeyError, IndexError, TypeError, ValueError):
-        return None, ["OpenAI synthesis is unavailable. Showing local guidance.", *notes], matches
+
+    except Exception:
+        return None, [
+            "Gemini synthesis is unavailable. Showing local guidance.",
+            *notes
+        ], matches
