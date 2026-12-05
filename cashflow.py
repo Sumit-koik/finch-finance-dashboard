@@ -191,8 +191,13 @@ def advice(snapshot, budget, philosophy, question, sources, model=None, api_key=
 
         return result, notes, matches
 
-    except Exception:
-        return None, [
-            "Gemini synthesis is unavailable. Showing local guidance.",
-            *notes
-        ], matches
+    except Exception as e:
+     print(
+        f"Gemini error: {type(e).__name__}, "
+        f"code: {getattr(e, 'code', 'unknown')}",
+        flush=True
+    )
+    return None, [
+        "Gemini synthesis is unavailable. Showing local guidance.",
+        *notes
+    ], matches
